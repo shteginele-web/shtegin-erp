@@ -1713,7 +1713,7 @@ elif menu == "📊 الداشبورد وتقارير الإدارة":
 elif menu == "🖨️ طباعة وأرشفة النواقص": # وبحث وأرشفة الطلبات":
     st.title("🖨️ طباعة وبحث وأرشفة الطلبات")
     
-    sites_list = get_df("SELECT DISTINCT site_number FROM requests ORDER BY id DESC")["site_number"].tolist()
+    sites_list = get_df("SELECT site_number FROM requests GROUP BY site_number ORDER BY MAX(id) DESC")["site_number"].tolist()
     
     f1, f2, f3, f4 = st.columns(4)
     with f1:
