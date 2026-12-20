@@ -51,7 +51,8 @@ st.markdown("""
 
 @st.cache_resource
 def get_engine():
-    u = URL.create("postgresql+psycopg2", username=st.secrets["DB_USER"], password=st.secrets["DB_PASS"], host=st.secrets["DB_HOST"], port=5432, database="postgres"); return create_engine(u, pool_pre_ping=True)
+    u = URL.create("postgresql+psycopg2", username=st.secrets["DB_USER"], password=st.secrets["DB_PASS"], host=st.secrets["DB_HOST"], port=5432, database="postgres")
+    return create_engine(u, pool_pre_ping=True)
 
 def _prep_sql(q, params):
     if not params:
@@ -63,7 +64,7 @@ def _prep_sql(q, params):
     return text(q), p_dict
 
 def get_df(query, params=()):
-    query = re.sub(r"AS\s+'([^']+)'", r'AS "\1"', query)
+    query = re.sub(r"AS\s+'([']+)'", r'AS "\1"', query)
     query = re.sub(r"AS\s+([\u0600-\u06FF]+)", r'AS "\1"', query)
     q, p = _prep_sql(query, params)
     with get_engine().connect() as conn:
@@ -375,6 +376,18 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+def get_df(query, params=()):
+    conn = sqlite3.connect(DB_FILE)
+    df = pd.read_sql_query(query, conn, params=params)
+    conn.close()
+    return df
+
+def run_query(query, params=()):
+    conn = sqlite3.connect(DB_FILE)
+    c = conn.cursor()
+    c.execute(query, params)
+    
 
 def ar_txt(text):
     if not text:
@@ -2027,13 +2040,13 @@ if st.sidebar.checkbox("🏢 فتح مركز العقود الشامل والر�
                 _sub1, _sub2, _sub3 = st.columns(3)
                 with _sub1:
                     st.write("🗄️ **سجل المراحل المنجزة:**")
-                    st.dataframe(get_df("SELECT completed_stage AS "المرحلة", completed_date AS "التاريخ", notes AS "ملاحظات" FROM stage_history WHERE contract_no = ?", (_sel,)), use_container_width=True, hide_index=True)
+                    st.dataframe(get_df("SELECT completed_stage AS المرحلة, completed_date AS التاريخ, notes AS ملاحظات FROM stage_history WHERE contract_no = ?", (_sel,)), use_container_width=True, hide_index=True)
                 with _sub2:
                     st.write("👷 **الفنيون الذين عملوا بالموقع:**")
-                    st.dataframe(get_df("SELECT tech_name AS "الفني", work_stage AS "المرحلة", start_date AS "النزول", end_date AS "الاستلام" FROM tech_assignments WHERE contract_no = ?", (_sel,)), use_container_width=True, hide_index=True)
+                    st.dataframe(get_df("SELECT tech_name AS الفني, work_stage AS المرحلة, start_date AS النزول, end_date AS الاستلام FROM tech_assignments WHERE contract_no = ?", (_sel,)), use_container_width=True, hide_index=True)
                 with _sub3:
                     st.write("📦 **النواقص المصروفة للموقع:**")
-                    st.dataframe(get_df("SELECT req_date AS "التاريخ", item_name AS "الصنف", quantity AS "العدد", target_dept AS "الجهة" FROM requests WHERE site_number = ?", (_sel,)), use_container_width=True, hide_index=True)
+                    st.dataframe(get_df("SELECT req_date AS التاريخ, item_name AS الصنف, quantity AS العدد, target_dept AS الجهة FROM requests WHERE site_number = ?", (_sel,)), use_container_width=True, hide_index=True)
 
     with _t3:
         if not _all_c.empty:
@@ -2087,7 +2100,7 @@ if st.sidebar.checkbox("🏢 فتح مركز العقود الشامل والر�
 
             st.divider()
             st.subheader("🗄️ أرشيف المراحل المنجزة (للرجوع إليها)")
-            st.dataframe(get_df("SELECT id AS "م", contract_no AS 'رقم العقد', client_name AS "العميل", completed_stage AS 'المرحلة المنتهية', next_stage AS 'المرحلة التالية', completed_date AS 'تاريخ الانتهاء', notes AS "ملاحظات" FROM stage_history ORDER BY id DESC"), use_container_width=True, hide_index=True)
+            st.dataframe(get_df("SELECT id AS م, contract_no AS 'رقم العقد', client_name AS العميل, completed_stage AS 'المرحلة المنتهية', next_stage AS 'المرحلة التالية', completed_date AS 'تاريخ الانتهاء', notes AS ملاحظات FROM stage_history ORDER BY id DESC"), use_container_width=True, hide_index=True)
 
     with _t4:
         _up = st.file_uploader("اختر ملف الإكسل (.xlsx / .xlsm):", type=["xlsx", "xlsm", "xls"], key="_h_up_xl")
