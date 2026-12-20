@@ -688,7 +688,7 @@ def clear_edit_state():
 def make_custom_pdf(title_str, subtitle_str, headers_list, rows_list):
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, rightMargin=22, leftMargin=22, topMargin=22, bottomMargin=22)
-    f_path = "C:/Windows/Fonts/arial.ttf" if os.path.exists("C:/Windows/Fonts/arial.ttf") else "C:/Windows/Fonts/tahoma.ttf"
+    f_path = "arial.ttf" if os.path.exists("arial.ttf") else "arial.ttf"
     pdfmetrics.registerFont(TTFont("ArCustomFont", f_path))
     elems = []
     logo_st = io.BytesIO(base64.b64decode(LOGO_B64))
@@ -1222,7 +1222,7 @@ elif menu == "💰 مسيّر الرواتب والإضافي":
 
     buf_sal = io.BytesIO()
     doc_sal = SimpleDocTemplate(buf_sal, pagesize=A4, rightMargin=22, leftMargin=22, topMargin=22, bottomMargin=22)
-    fp_s = "C:/Windows/Fonts/arial.ttf" if os.path.exists("C:/Windows/Fonts/arial.ttf") else "C:/Windows/Fonts/tahoma.ttf"
+    fp_s = "arial.ttf" if os.path.exists("arial.ttf") else "arial.ttf"
 
 elif menu == "📝 تسجيل طلب نواقص":
     is_edit = "edit_target_site" in st.session_state
@@ -1632,7 +1632,7 @@ elif menu == "📊 الداشبورد وتقارير الإدارة":
                     # بناء ملف PDF تنفيذي شامل متعدد الأقسام لجميع الحركات
                     buf_m = io.BytesIO()
                     doc_m = SimpleDocTemplate(buf_m, pagesize=A4, rightMargin=18, leftMargin=18, topMargin=20, bottomMargin=20)
-                    fp = "C:/Windows/Fonts/arial.ttf" if os.path.exists("C:/Windows/Fonts/arial.ttf") else "C:/Windows/Fonts/tahoma.ttf"
+                    fp = "arial.ttf" if os.path.exists("arial.ttf") else "arial.ttf"
                     pdfmetrics.registerFont(TTFont("ArMasterFont", fp))
                     elems_m = []
 
@@ -2075,7 +2075,7 @@ if st.sidebar.checkbox("🏢 فتح مركز العقود الشامل والر�
             if not _disp3.empty:
                 _pbuf3 = io.BytesIO()
                 _pdoc3 = SimpleDocTemplate(_pbuf3, pagesize=A4, rightMargin=20, leftMargin=20, topMargin=20, bottomMargin=20)
-                _fp3 = "C:/Windows/Fonts/arial.ttf" if os.path.exists("C:/Windows/Fonts/arial.ttf") else "C:/Windows/Fonts/tahoma.ttf"
+                _fp3 = "arial.ttf" if os.path.exists("arial.ttf") else "arial.ttf"
                 pdfmetrics.registerFont(TTFont("ArT3F", _fp3))
                 _td3 = [[ar_txt(h) for h in ["الاستلام", "المرحلة", "الماكينة", "الوقفات", "المندوب", "الفرع", "العميل", "رقم العقد"]]]
                 for _, _r3 in _disp3.iterrows():
