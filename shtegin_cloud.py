@@ -63,6 +63,8 @@ def _prep_sql(q, params):
     return text(q), p_dict
 
 def get_df(query, params=()):
+    query = re.sub(r"AS\s+'([^']+)'", r'AS "\1"', query)
+    query = re.sub(r"AS\s+([\u0600-\u06FF]+)", r'AS "\1"', query)
     q, p = _prep_sql(query, params)
     with get_engine().connect() as conn:
         return pd.read_sql_query(q, conn, params=p)
