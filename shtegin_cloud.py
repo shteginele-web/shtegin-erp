@@ -377,18 +377,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-def get_df(query, params=()):
-    conn = sqlite3.connect(DB_FILE)
-    df = pd.read_sql_query(query, conn, params=params)
-    conn.close()
-    return df
-
-def run_query(query, params=()):
-    conn = sqlite3.connect(DB_FILE)
-    c = conn.cursor()
-    c.execute(query, params)
-    
-
 def ar_txt(text):
     if not text:
         return ""
