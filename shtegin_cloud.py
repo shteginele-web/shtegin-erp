@@ -954,7 +954,7 @@ elif menu == "🛠️ تجهيز المراحل الثلاث":
 
 elif menu == "👷 التوزيع اليومي للفنيين":
     with st.expander("⚡ لوحة الإغلاق والنقل السريع للفنيين النشطين (بضغطة زر + اختيار التاريخ)", expanded=True):
-        _active_t = get_df("SELECT * FROM tech_assignments WHERE CAST(is_completed AS INTEGER) = 0 AND contract_no != '' ORDER BY id DESC")
+        _active_t = get_df("SELECT * FROM tech_assignments WHERE CAST(is_completed AS INTEGER) = 0 AND CAST(contract_no AS TEXT) != '' ORDER BY id DESC")
         if _active_t.empty:
             st.info("✅ جميع الفنيين متاحون حالياً (لا توجد مواقع مفتوحة قيد التنفيذ).")
         else:
