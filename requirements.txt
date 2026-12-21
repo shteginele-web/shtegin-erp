@@ -6,3 +6,5 @@ python-docx
 reportlab
 arabic-reshaper
 python-bidi
+msoffcrypto-tool
+openpyxl
