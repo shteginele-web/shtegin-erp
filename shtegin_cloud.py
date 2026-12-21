@@ -64,6 +64,7 @@ def _prep_sql(q, params):
     return text(q), p_dict
 
 def get_df(query, params=()):
+    query = re.sub(r"AS\s+'([']+)'", lambda m: "AS " + chr(34) + m.group(1) + chr(34), query, flags=re.IGNORECASE)
     query = re.sub(r"AS\s+'([']+)'", r'AS "\1"', query)
     query = re.sub(r"AS\s+([\u0600-\u06FF]+)", r'AS "\1"', query)
     q, p = _prep_sql(query, params)
