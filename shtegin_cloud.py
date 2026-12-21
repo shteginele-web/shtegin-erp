@@ -954,7 +954,7 @@ elif menu == "🛠️ تجهيز المراحل الثلاث":
 
 elif menu == "👷 التوزيع اليومي للفنيين":
     with st.expander("⚡ لوحة الإغلاق والنقل السريع للفنيين النشطين (بضغطة زر + اختيار التاريخ)", expanded=True):
-        _active_t = get_df("SELECT * FROM tech_assignments WHERE is_completed = 0 AND contract_no != '' ORDER BY id DESC")
+        _active_t = get_df("SELECT * FROM tech_assignments WHERE CAST(is_completed AS INTEGER) = 0 AND contract_no != '' ORDER BY id DESC")
         if _active_t.empty:
             st.info("✅ جميع الفنيين متاحون حالياً (لا توجد مواقع مفتوحة قيد التنفيذ).")
         else:
@@ -969,7 +969,7 @@ elif menu == "👷 التوزيع اليومي للفنيين":
             _b_done, _b_move = st.columns(2)
             with _b_done:
                 if st.button(f"✅ اعتماد استلام ({_arow['contract_no']} - {_arow['work_stage']}) بالتاريخ المحدد", type="primary", use_container_width=True, key="_btn_fast_done"):
-                    run_query("UPDATE tech_assignments SET end_date = ?, is_completed = 1 WHERE id = ?", (_act_dt, _sel_aid))
+                    run_query("UPDATE tech_assignments SET end_date = ?, CAST(is_completed AS INTEGER) = 1 WHERE id = ?", (_act_dt, _sel_aid))
                     _nmap = {"سكة": "تعليق وكابينة", "برج": "تعليق وكابينة", "أبواب": "تعليق وكابينة", "ماكينة": "تعليق وكابينة", "تعليق": "كهرباء", "كهرباء": "منتهي ولم يسلم"}
                     if _arow["work_stage"] in _nmap:
                         _nxt_s = _nmap[_arow["work_stage"]]
@@ -987,7 +987,7 @@ elif menu == "👷 التوزيع اليومي للفنيين":
                         if not _new_c:
                             st.error("⚠️ أدخل رقم العقد الجديد.")
                         else:
-                            run_query("UPDATE tech_assignments SET end_date = ?, is_completed = 1 WHERE id = ?", (_act_dt, _sel_aid))
+                            run_query("UPDATE tech_assignments SET end_date = ?, CAST(is_completed AS INTEGER) = 1 WHERE id = ?", (_act_dt, _sel_aid))
                             _nmap = {"سكة": "تعليق وكابينة", "برج": "تعليق وكابينة", "أبواب": "تعليق وكابينة", "ماكينة": "تعليق وكابينة", "تعليق": "كهرباء", "كهرباء": "منتهي ولم يسلم"}
                             if _arow["work_stage"] in _nmap:
                                 run_query("UPDATE contracts SET current_stage = ? WHERE contract_no = ?", (_nmap[_arow["work_stage"]], str(_arow["contract_no"]).strip()))
@@ -1014,7 +1014,7 @@ elif menu == "👷 التوزيع اليومي للفنيين":
         load_ongoing = st.checkbox("📋 تعبئة تلقائية بالمواقع الجارية (التي لم تُستلم بعد)", value=True)
 
     # تجهيز صفوف الجدول الجماعي
-    ongoing_df = get_df("SELECT * FROM tech_assignments WHERE is_completed = 0 ORDER BY id DESC")
+    ongoing_df = get_df("SELECT * FROM tech_assignments WHERE CAST(is_completed AS INTEGER) = 0 ORDER BY id DESC")
     grid_rows = []
     for _, tr in techs_df.iterrows():
         t_name = tr["name"]
@@ -1089,7 +1089,7 @@ elif menu == "👷 التوزيع اليومي للفنيين":
         q_a += " AND (contract_no LIKE ? OR tech_name LIKE ?)"
         p_a.extend([f"%{search_c_assign}%", f"%{search_c_assign}%"])
     if filter_active_only:
-        q_a += " AND is_completed = 0"
+        q_a += " AND CAST(is_completed AS INTEGER) = 0"
     q_a += " ORDER BY id DESC LIMIT 150"
     assign_df = get_df(q_a, tuple(p_a))
 
@@ -1139,7 +1139,7 @@ elif menu == "👷 التوزيع اليومي للفنيين":
         with b2:
             if st.button("🏁 اعتماد الاستلام بتاريخ اليوم", use_container_width=True):
                 today_s = datetime.today().strftime("%Y-%m-%d")
-                run_query("UPDATE tech_assignments SET end_date = ?, is_completed = 1 WHERE id = ?", (today_s, sel_aid))
+                run_query("UPDATE tech_assignments SET end_date = ?, CAST(is_completed AS INTEGER) = 1 WHERE id = ?", (today_s, sel_aid))
                 st.success("✅ تم اعتماد استلام الموقع بتاريخ اليوم.")
                 st.rerun()
 
