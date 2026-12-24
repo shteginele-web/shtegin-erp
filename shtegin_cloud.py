@@ -1371,7 +1371,7 @@ elif menu == "📝 تسجيل طلب نواقص":
 
     override_approval = st.checkbox("✅ اعتماد استثنائي من مدير التركيبات (لتجاوز التكرار أو الحد الأقصى)", value=is_edit)
 
-    btn_label = "💾 حفظ التعديلات وتحديث الموقع" if is_edit else "💾 حفظ واعتماد الطلبات"    btn_label = "💾 حفظ التعديلات وتحديث الموقع" if is_edit else "💾 حفظ واعتماد الطلبات"
+    btn_label = "💾 حفظ التعديلات وتحديث الموقع" if is_edit else "💾 حفظ واعتماد الطلبات"
     if st.button(btn_label, type="primary", use_container_width=True, disabled=st.session_state.get("is_saving_req", False)):
         import time as _t
         now_ts = _t.time()
