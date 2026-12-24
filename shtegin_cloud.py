@@ -1371,43 +1371,65 @@ elif menu == "📝 تسجيل طلب نواقص":
 
     override_approval = st.checkbox("✅ اعتماد استثنائي من مدير التركيبات (لتجاوز التكرار أو الحد الأقصى)", value=is_edit)
 
-    btn_label = "💾 حفظ التعديلات وتحديث الموقع" if is_edit else "💾 حفظ واعتماد الطلبات"
-    if st.button(btn_label, type="primary", use_container_width=True):
+    btn_label = "💾 حفظ التعديلات وتحديث الموقع" if is_edit else "💾 حفظ واعتماد الطلبات"    btn_label = "💾 حفظ التعديلات وتحديث الموقع" if is_edit else "💾 حفظ واعتماد الطلبات"
+    if st.button(btn_label, type="primary", use_container_width=True, disabled=st.session_state.get("is_saving_req", False)):
+        import time as _t
+        now_ts = _t.time()
+        last_ts = st.session_state.get("last_req_submit_ts", 0)
+        last_site = st.session_state.get("last_req_submit_site", "")
+
         if not site_number:
             st.error("⚠️ الرجاء إدخال رقم الموقع أولاً.")
+        elif not is_edit and (now_ts - last_ts < 10) and (last_site == site_number):
+            st.warning("⏳ تم استلام وحفظ هذا الطلب للتو! يرجى الانتظار قليلاً وعدم الضغط مرتين.")
         else:
-            valid_list = []
-            for sel_item, manual_item, qty, specs, dept in entries:
-                final_item = manual_item if manual_item else (sel_item if sel_item != "— اختر من القائمة —" else "")
-                if final_item:
-                    valid_list.append((final_item, qty, specs, dept))
-            if not valid_list:
-                st.error("⚠️ الرجاء اختيار أو كتابة صنف واحد على الأقل.")
-            else:
-                if is_edit:
-                    run_query("DELETE FROM requests WHERE site_number = ? AND status != 'مؤرشف'", (st.session_state["edit_target_site"],))
-                saved_count = 0
-                for final_item, qty, specs, dept in valid_list:
-                    item_row = items_df[items_df["name_ar"] == final_item]
-                    if not item_row.empty:
-                        target_dept = item_row.iloc[0]["department"] if dept == "تلقائي" else dept
-                        max_limit = int(item_row.iloc[0]["max_limit"])
-                    else:
-                        target_dept = "المستودع" if dept == "تلقائي" else dept
-                        max_limit = 999
-                    prev_df = get_df("SELECT SUM(quantity) as total_qty, COUNT(*) as cnt FROM requests WHERE site_number = ? AND item_name = ? AND status != 'مرفوض'", (site_number, final_item))
-                    prev_qty = prev_df.iloc[0]["total_qty"] or 0
-                    prev_cnt = prev_df.iloc[0]["cnt"] or 0
-                    if (prev_cnt > 0 or (prev_qty + qty) > max_limit) and not override_approval:
-                        st.error(f"⛔ تم إيقاف البند ({final_item}) بسبب التكرار أو تجاوز الحد الأقصى ({max_limit}).")
-                    else:
-                        app_lbl = "موافقة مدير التركيبات (استثنائي)" if (prev_cnt > 0 or (prev_qty + qty) > max_limit) else "اعتيادي"
-                        run_query("INSERT INTO requests (req_date, branch, section, specialty, tech_name, site_number, stage, floors, item_name, specs, quantity, target_dept, status, notes, approval_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (req_date, branch, section, specialty, selected_tech, site_number, stage, floors, final_item, specs, qty, target_dept, "معتمد", "", app_lbl))
-                        saved_count += 1
-                if saved_count > 0:
+            st.session_state["is_saving_req"] = True
+            try:
+                valid_list = []
+                for sel_item, manual_item, qty, specs, dept in entries:
+                    final_item = manual_item if manual_item else (sel_item if sel_item != "— اختر من القائمة —" else "")
+                    if final_item:
+                        valid_list.append((final_item, qty, specs, dept))
+                if not valid_list:
+                    st.error("⚠️ الرجاء اختيار أو كتابة صنف واحد على الأقل.")
+                else:
                     if is_edit:
-                        clear_edit_state()
-                    st.success(f"✅ تم حفظ واعتماد عدد ({saved_count}) بند بنجاح للموقع رقم {site_number}.")
+                        run_query("DELETE FROM requests WHERE site_number = ? AND status != 'مؤرشف'", (st.session_state["edit_target_site"],))
+                    saved_count = 0
+                    for final_item, qty, specs, dept in valid_list:
+                        item_row = items_df[items_df["name_ar"] == final_item]
+                        if not item_row.empty:
+                            target_dept = item_row.iloc[0]["department"] if dept == "تلقائي" else dept
+                            max_limit = int(item_row.iloc[0]["max_limit"])
+                        else:
+                            target_dept = "المستودع" if dept == "تلقائي" else dept
+                            max_limit = 999
+                        prev_df = get_df("SELECT SUM(quantity) as total_qty, COUNT(*) as cnt FROM requests WHERE site_number = ? AND item_name = ? AND status != 'مرفوض'", (site_number, final_item))
+                        prev_qty = prev_df.iloc[0]["total_qty"] or 0
+                        prev_cnt = prev_df.iloc[0]["cnt"] or 0
+                        if (prev_cnt > 0 or (prev_qty + qty) > max_limit) and not override_approval:
+                            st.error(f"⛔ تم إيقاف البند ({final_item}) بسبب التكرار أو تجاوز الحد الأقصى ({max_limit}).")
+                        else:
+                            app_lbl = "موافقة مدير التركيبات (استثنائي)" if (prev_cnt > 0 or (prev_qty + qty) > max_limit) else "اعتيادي"
+                            run_query("INSERT INTO requests (req_date, branch, section, specialty, tech_name, site_number, stage, floors, item_name, specs, quantity, target_dept, status, notes, approval_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (req_date, branch, section, specialty, selected_tech, site_number, stage, floors, final_item, specs, qty, target_dept, "معتمد", "", app_lbl))
+                            saved_count += 1
+                    if saved_count > 0:
+                        st.session_state["last_req_submit_ts"] = _t.time()
+                        st.session_state["last_req_submit_site"] = site_number
+                        if is_edit:
+                            clear_edit_state()
+                        else:
+                            for idx_clean in range(st.session_state.num_rows):
+                                for pfx in ("sel_", "man_", "qty_", "spec_", "dept_"):
+                                    st.session_state.pop(f"{pfx}{idx_clean}", None)
+                            st.session_state.num_rows = 1
+                        st.session_state["last_saved_msg"] = f"✅ تم حفظ واعتماد عدد ({saved_count}) بند بنجاح للموقع رقم {site_number}."
+                        st.rerun()
+            finally:
+                st.session_state["is_saving_req"] = False
+
+    if "last_saved_msg" in st.session_state:
+        st.success(st.session_state.pop("last_saved_msg"))
 
 elif menu == "✏️ تعديل ومتابعة النواقص":
     st.title("✏️ تعديل الطلبات ومتابعة حالة التجهيز والاستلام")
